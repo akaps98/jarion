@@ -1,4 +1,4 @@
-package com.jarion.reservation.vo;
+package com.jarion.reservation.vo.Event;
 
 import lombok.Getter;
 import lombok.Setter;

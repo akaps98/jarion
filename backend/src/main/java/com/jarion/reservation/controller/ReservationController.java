@@ -1,10 +1,12 @@
 package com.jarion.reservation.controller;
 
 
+import com.jarion.common.vo.UserVO;
 import com.jarion.reservation.service.ReservationService;
-import com.jarion.reservation.vo.ReservationBoothVO;
+import com.jarion.reservation.vo.Booth.ReservationBoothVO;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -71,4 +73,17 @@ public class ReservationController {
         return ResponseEntity.ok(reservations);
     }
 
+    @PostMapping("/{eventId}/{boothId}")
+    public ResponseEntity<?> insertReservationOfOccupancy(@Valid @RequestBody ReservationReserveVO reservationReserveVO, @PathVariable Long boothId, HttpSession session){
+        UserVO loginUser = (UserVO) session.getAttribute("loginUser");
+
+        if(loginUser == null){
+            return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        //reservationService.
+        //return ResponseEntity.status(HttpStatus.CREATED).body();
+        //임시 return.
+        return ResponseEntity.ok(loginUser);
+    }
 }

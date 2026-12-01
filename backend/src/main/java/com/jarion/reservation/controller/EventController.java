@@ -2,12 +2,11 @@ package com.jarion.reservation.controller;
 
 
 import com.jarion.reservation.service.ReservationService;
-import com.jarion.reservation.vo.ReservationBoothVO;
-import com.jarion.reservation.vo.ReservationEventVO;
+import com.jarion.reservation.vo.Booth.ReservationBoothVO;
+import com.jarion.reservation.vo.Event.ReservationEventVO;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

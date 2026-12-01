@@ -1,4 +1,4 @@
-package com.jarion.reservation.vo;
+package com.jarion.reservation.vo.Occupancy;
 
 import lombok.Getter;
 import lombok.Setter;

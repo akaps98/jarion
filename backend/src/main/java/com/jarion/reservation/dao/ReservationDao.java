@@ -1,12 +1,17 @@
 package com.jarion.reservation.dao;
 
 
-import com.jarion.reservation.vo.*;
+import com.jarion.reservation.vo.ReservationReserveVO;
+import com.jarion.reservation.vo.ReservationSearchVO;
+import com.jarion.reservation.vo.Booth.ReservationBoothSearchVO;
+import com.jarion.reservation.vo.Booth.ReservationBoothVO;
+import com.jarion.reservation.vo.Event.ReservationEventDayVO;
+import com.jarion.reservation.vo.Event.ReservationEventVO;
+import com.jarion.reservation.vo.Validate.ReservationValidateVO;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -66,6 +71,10 @@ public class ReservationDao {
 
     public List<ReservationReserveVO> selectReservationOfOccupancy(Long occupancyId){
         return sqlSession.selectList("reservation.selectReservationOfOccupancy", occupancyId);
+    }
+
+    public ReservationValidateVO selectReservationTarget(Long occupancyId){
+        return sqlSession.selectOne("reservation.selectReservationTarget", occupancyId);
     }
 
 }

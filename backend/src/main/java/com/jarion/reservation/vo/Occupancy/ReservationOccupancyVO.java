@@ -1,11 +1,10 @@
-package com.jarion.reservation.vo;
+package com.jarion.reservation.vo.Occupancy;
 
 
 import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 @Getter
 @Setter

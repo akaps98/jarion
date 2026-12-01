@@ -1,7 +1,7 @@
 package com.jarion.reservation;
 
 import com.jarion.reservation.utils.validator.ReservationEventValidator;
-import com.jarion.reservation.vo.ReservationEventCreateVO;
+import com.jarion.reservation.vo.Event.ReservationEventCreateVO;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 

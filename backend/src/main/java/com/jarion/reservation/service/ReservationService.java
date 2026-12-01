@@ -3,7 +3,16 @@ package com.jarion.reservation.service;
 
 import com.jarion.reservation.dao.ReservationDao;
 import com.jarion.reservation.utils.validator.ReservationEventValidator;
-import com.jarion.reservation.vo.*;
+import com.jarion.reservation.utils.validator.ReservationReserveValidator;
+import com.jarion.reservation.vo.ReservationReserveVO;
+import com.jarion.reservation.vo.ReservationSearchVO;
+import com.jarion.reservation.vo.Booth.ReservationBoothVO;
+import com.jarion.reservation.vo.Booth.ReservationTimeTableVO;
+import com.jarion.reservation.vo.Event.ReservationEventCreateVO;
+import com.jarion.reservation.vo.Event.ReservationEventDayVO;
+import com.jarion.reservation.vo.Event.ReservationEventDetailVO;
+import com.jarion.reservation.vo.Event.ReservationEventVO;
+import com.jarion.reservation.vo.Validate.ReservationValidateVO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,14 +29,17 @@ import java.util.List;
 
 @Service
 public class ReservationService {
-    private final ReservationDao reservationDao;
-    private final ReservationEventValidator reservationEventValidator;
+    private final ReservationDao                reservationDao;
+    private final ReservationEventValidator     reservationEventValidator;
+    private final ReservationReserveValidator   reservationReserveValidator;
 
     public ReservationService(
             ReservationDao reservationDao,
-            ReservationEventValidator reservationEventValidator) {
+            ReservationEventValidator reservationEventValidator,
+            ReservationReserveValidator reservationReserveValidator) {
         this.reservationDao = reservationDao;
         this.reservationEventValidator = reservationEventValidator;
+        this.reservationReserveValidator = reservationReserveValidator;
     }
 
 
@@ -139,5 +151,25 @@ public class ReservationService {
         }
 
         return eventBooths;
+    }
+
+    /*
+    코스어 예약 넣기
+     */
+    @Transactional
+    public Long CreateReservation(ReservationReserveVO requestParam){
+        //검증
+
+        if(requestParam.getOccupancyId() == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "올바르지 않은 점유 Id입니다.");
+        }
+        ReservationValidateVO validateVO = reservationDao.selectReservationTarget(requestParam.getOccupancyId());
+        reservationReserveValidator.validate(validateVO, requestParam);
+
+
+        //VO 넣기.
+
+        return 1L;
     }
 }

@@ -1,7 +1,7 @@
 package com.jarion.reservation.utils.validator;
 
 
-import com.jarion.reservation.vo.ReservationEventCreateVO;
+import com.jarion.reservation.vo.Event.ReservationEventCreateVO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,5 +27,6 @@ public class ReservationEventValidator {
             );
         }
     }
+
 
 }

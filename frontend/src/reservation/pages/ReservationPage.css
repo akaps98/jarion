@@ -28,3 +28,16 @@
 .rv-time-item.unavailable small { color:#777; }
 .rv-error { color:#a43749; font-size:13px; }
 @media(max-width:520px) { .rv-filters { display:grid; }.rv-filters label { display:grid; grid-template-columns:50px 1fr; } }
+
+.rv-timetable { margin-top:24px; border-top:1px solid var(--line); padding-top:16px; }
+.rv-timetable h3 { margin:0; font-size:14px; }
+.rv-timetable-header { display:grid; grid-template-columns:50px 1fr; border:1px solid #dddde5; background:#f8f8fa; font-size:12px; text-align:center; }
+.rv-timetable-header span,.rv-timetable-header strong { padding:9px 4px; }
+.rv-timetable-header strong { border-left:1px solid #dddde5; }
+.rv-timetable-body { display:grid; grid-template-columns:50px 1fr; border:1px solid #dddde5; border-top:0; }
+.rv-timetable-labels { position:relative; color:#77788a; font-size:11px; text-align:right; }
+.rv-timetable-labels span { position:absolute; right:8px; transform:translateY(-1px); }
+.rv-timetable-grid { position:relative; border-left:1px solid #dddde5; background:repeating-linear-gradient(to bottom, transparent 0, transparent 35px, #eeeef3 35px, #eeeef3 36px, transparent 36px, transparent 71px, #dddde5 71px, #dddde5 72px); }
+.rv-timetable-booking { position:absolute; left:0; right:0; box-sizing:border-box; overflow:hidden; border:1px solid #897bd1; background:#ded8f5; color:#403a68; padding:3px 7px; font-size:12px; line-height:1.2; }
+.rv-timetable-booking strong,.rv-timetable-booking span { display:block; }
+.rv-timetable-booking span { margin-top:3px; font-size:11px; }

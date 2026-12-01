@@ -1,6 +1,7 @@
-package com.jarion.reservation.vo;
+package com.jarion.reservation.vo.Booth;
 
 
+import com.jarion.reservation.vo.ReservationReserveVO;
 import lombok.Getter;
 import lombok.Setter;
 

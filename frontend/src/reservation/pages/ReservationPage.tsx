@@ -54,6 +54,9 @@ export default function ReservationPage() {
   const selected = booths.find(booth => booth.boothId === selectedId);
   const reservations = selected?.timeTable?.find(item => item.date === date)?.reservations;
   const opening = day ? minutes(day.openTime) : 0, closing = day ? minutes(day.closeTime) : 0;
+  const timelineStart = Math.floor(opening / 60) * 60;
+  const timelineEnd = Math.ceil(closing / 60) * 60;
+  const timelineHours = Math.max(0, (timelineEnd - timelineStart) / 60);
   const starts = day ? Array.from({ length: Math.max(0, Math.ceil((closing - Math.ceil(opening / 30) * 30) / 30)) }, (_, i) => Math.ceil(opening / 30) * 30 + i * 30).filter(start => start + duration <= closing) : [];
   const columns = Math.max(1, ...booths.map(booth => booth.positionCol));
   const rows = Math.max(1, ...booths.map(booth => booth.positionRow));
@@ -79,7 +82,24 @@ export default function ReservationPage() {
             const occupied = reservations.some(r => minutes(r.startTime) < start + duration && minutes(r.endTime) > start);
             const past = new Date(`${date}T${label(start)}:00`).getTime() <= now;
             return <div key={start} className={`rv-time-item ${occupied || past ? 'unavailable' : ''}`}><strong>{label(start)}–{label(start + duration)}</strong><small>{past ? '지난 시간' : occupied ? '예약됨' : '빈 시간'}</small></div>;
-          })}</div>{starts.length === 0 && <p className="rv-help">운영 시간 안에 선택할 수 있는 촬영 시간이 없습니다.</p>}<p className="rv-fine">촬영 신청 기능은 준비 중이며, 예약 가능 여부는 신청 시 서버에서 다시 확인해야 합니다.</p></>}
+          })}</div>{starts.length === 0 && <p className="rv-help">운영 시간 안에 선택할 수 있는 촬영 시간이 없습니다.</p>}<p className="rv-fine">촬영 신청 기능은 준비 중이며, 예약 가능 여부는 신청 시 서버에서 다시 확인해야 합니다.</p>
+          {day && timelineHours > 0 && <section className="rv-timetable" aria-labelledby="rv-timetable-title">
+            <h3 id="rv-timetable-title">하루 예약 현황</h3>
+            <p className="rv-help">색이 표시된 구간은 예약된 시간입니다.</p>
+            <div className="rv-timetable-header"><span>시간</span><strong>{date} · {selected.boothName}</strong></div>
+            <div className="rv-timetable-body" style={{ height: timelineHours * 72 }}>
+              <div className="rv-timetable-labels" aria-hidden="true">{Array.from({ length: timelineHours }, (_, i) => <span key={i} style={{ top: i * 72 }}>{label(timelineStart + i * 60)}</span>)}</div>
+              <div className="rv-timetable-grid" aria-label={`${date} ${selected.boothName} 예약 현황`}>
+                {reservations.map((reservation, index) => {
+                  const start = Math.max(opening, minutes(reservation.startTime));
+                  const end = Math.min(closing, minutes(reservation.endTime));
+                  if (end <= start) return null;
+                  return <div className="rv-timetable-booking" key={`${reservation.startTime}-${reservation.endTime}-${index}`} style={{ top: (start - timelineStart) * 1.2, height: (end - start) * 1.2 }}><strong>예약됨</strong><span>{label(start)}–{label(end)}</span></div>;
+                })}
+              </div>
+            </div>
+            <p className="rv-help">운영 시간 {label(opening)}–{label(closing)}</p>
+          </section>}</>}
         </>}
       </section>
     </div>}

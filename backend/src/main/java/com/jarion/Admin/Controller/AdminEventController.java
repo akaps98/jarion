@@ -3,7 +3,7 @@ package com.jarion.Admin.Controller;
 
 import com.jarion.common.vo.UserVO;
 import com.jarion.reservation.service.ReservationService;
-import com.jarion.reservation.vo.ReservationEventCreateVO;
+import com.jarion.reservation.vo.Event.ReservationEventCreateVO;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;

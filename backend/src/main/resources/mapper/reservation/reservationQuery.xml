@@ -6,7 +6,7 @@
 <mapper namespace="reservation">
     <!-- 여기에 select, insert, update, delete 작성 -->
     <insert id="insertEvent"
-            parameterType="com.jarion.reservation.vo.ReservationEventVO"
+            parameterType="com.jarion.reservation.vo.Event.ReservationEventVO"
             useGeneratedKeys="true"
             keyProperty="eventId">
         INSERT INTO reservation_event (
@@ -20,7 +20,7 @@
     </insert>
 
     <insert id="insertEventDay"
-            parameterType="com.jarion.reservation.vo.ReservationEventDayVO"
+            parameterType="com.jarion.reservation.vo.Event.ReservationEventDayVO"
             useGeneratedKeys="true"
             keyProperty="eventDayId">
         INSERT INTO reservation_event_day (
@@ -38,7 +38,7 @@
     </insert>
 
     <insert id="insertBooth"
-            parameterType="com.jarion.reservation.vo.ReservationBoothVO"
+            parameterType="com.jarion.reservation.vo.Booth.ReservationBoothVO"
             useGeneratedKeys="true"
             keyProperty="boothId">
         INSERT INTO reservation_booth (
@@ -56,7 +56,7 @@
     </insert>
 
     <select id="selectEvents"
-            resultType="com.jarion.reservation.vo.ReservationEventVO">
+            resultType="com.jarion.reservation.vo.Event.ReservationEventVO">
         SELECT EVENT_ID, EVENT_NAME, LOCATION, CREATE_DT, UPDATE_DT
         FROM reservation_event
         WHERE DELETE_YN = 'N'
@@ -64,7 +64,7 @@
 
     <select id="selectEventById"
             parameterType="long"
-            resultType="com.jarion.reservation.vo.ReservationEventVO">
+            resultType="com.jarion.reservation.vo.Event.ReservationEventVO">
         SELECT EVENT_ID, EVENT_NAME, LOCATION
         FROM reservation_event
         WHERE DELETE_YN = 'N'
@@ -72,8 +72,8 @@
     </select>
 
     <select id="selectEventBoothsByDate"
-            parameterType="com.jarion.reservation.vo.ReservationBoothSearchVO"
-            resultType="com.jarion.reservation.vo.ReservationBoothVO">
+            parameterType="com.jarion.reservation.vo.Booth.ReservationBoothSearchVO"
+            resultType="com.jarion.reservation.vo.Booth.ReservationBoothVO">
         SELECT b.BOOTH_ID       AS boothId
             ,  b.BOOTH_NAME     AS boothName
             ,  b.POSITION_ROW   AS positionRow
@@ -95,7 +95,7 @@
 
     <select id="selectEventDays"
             parameterType="long"
-            resultType="com.jarion.reservation.vo.ReservationEventDayVO">
+            resultType="com.jarion.reservation.vo.Event.ReservationEventDayVO">
         SELECT EVENT_DAY_ID,
                 EVENT_ID,
                 EVENT_DATE,
@@ -122,6 +122,50 @@
         WHERE r.OCCUPANCY_ID = #{occupancyId}
             AND r.DELETE_YN = 'N'
             AND r.STATUS IN ('PENDING', 'ACCEPTED')
+    </select>
+
+    <insert id="insertReservation"
+            parameterType="com.jarion.reservation.vo.ReservationReserveVO"
+            useGeneratedKeys="true"
+            keyProperty="reservationId">
+        INSERT INTO reservation_reserve(
+        OCCUPANCY_ID,
+        USER_ID,
+        START_TIME,
+        END_TIME,
+        STATUS
+        )
+        VALUES(
+        #{occupancyId},
+        #{userId},
+        #{startTime},
+        #{endTime},
+        #{status}
+        )
+    </insert>
+
+    <select id="selectReservationTarget"
+            parameterType="long"
+            resultType="com.jarion.reservation.vo.Validate.ReservationValidateVO">
+        SELECT o.OCCUPANCY_ID       AS occupancyId,
+               b.BOOTH_ID           AS boothId,
+               e.EVENT_ID           AS eventId,
+               o.OCCUPANCY_DATE     AS occupancyDate,
+               d.EVENT_DATE         AS eventDate,
+               d.OPEN_TIME          AS openTime,
+               d.CLOSE_TIME         AS closeTime
+        FROM reservation_booth_occupancy o
+        JOIN reservation_booth b
+            ON b.BOOTH_ID = o.BOOTH_ID
+        JOIN reservation_event e
+            ON e.EVENT_ID = b.EVENT_ID
+        JOIN reservation_event_day d
+            ON d.EVENT_DAY_ID = o.EVENT_DAY_ID
+            AND d.EVENT_ID = e.EVENT_ID
+        WHERE o.OCCUPANCY_ID = #{occupancyId}
+            AND o.DELETE_YN = 'N'
+            AND b.DELETE_YN = 'N'
+            AND e.DELETE_YN = 'N'
     </select>
 
 
