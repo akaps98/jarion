@@ -168,5 +168,30 @@
             AND e.DELETE_YN = 'N'
     </select>
 
+    <select id="countConflictingSlots" parameterType="map"
+            resultType="int">
+        SELECT COUNT(*)
+        FROM reservation_slot
+        WHERE SLOT_START = #{slotStart}
+            AND (
+                    OCCUPANCY_ID = #{occupancyId}
+                    OR USER_ID = #{userId}
+                )
+    </select>
 
+
+    <insert id="insertReservationSlot" parameterType="map">
+        INSERT INTO reservation_slot (
+            RESERVATION_ID,
+            OCCUPANCY_ID,
+            USER_ID,
+            SLOT_START
+        )
+        VALUES (
+            #{reservationId},
+            #{occupancyId},
+            #{userId},
+            #{slotStart}
+        )
+    </insert>
 </mapper>

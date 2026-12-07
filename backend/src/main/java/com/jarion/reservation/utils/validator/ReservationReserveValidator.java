@@ -1,7 +1,7 @@
 package com.jarion.reservation.utils.validator;
 
 
-import com.jarion.reservation.enums.ReservationStatus;
+import com.jarion.reservation.dao.ReservationDao;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import com.jarion.reservation.vo.Validate.ReservationValidateVO;
 import org.jspecify.annotations.NonNull;
@@ -15,6 +15,12 @@ import java.time.LocalDateTime;
 @Component
 public class ReservationReserveValidator {
 
+    private final ReservationDao reservationDao;
+
+    public ReservationReserveValidator(ReservationDao reservationDao) {
+        this.reservationDao = reservationDao;
+    }
+
     public void validate(ReservationValidateVO reservationValidateVO, @NonNull ReservationReserveVO reservationReserveVO) {
         //0. 규격에 맞는 시간 검증.
         validateReservationTime(reservationReserveVO.getStartTime(), reservationReserveVO.getEndTime());
@@ -26,8 +32,8 @@ public class ReservationReserveValidator {
         validateTime(reservationReserveVO.getStartTime(), reservationReserveVO.getEndTime(), reservationValidateVO);
 
         //3. 예약 시간이 가능한 시간인지.(이미 점유되지 않았는지.)
-        //그 시간에 있는 예약이 PENDING, 아니면 ACCEPTED만 통과
-        validateAvailability(reservationReserveVO.getStartTime(), reservationReserveVO.getEndTime());
+        // PENDING 또는 ACCEPTED 예약이 차지한 시간은 새로 신청할 수 없다.
+        validateAvailability(reservationReserveVO.getOccupancyId(),reservationReserveVO.getUserId(), reservationReserveVO.getStartTime(), reservationReserveVO.getEndTime());
     }
 
     private void validateReservationTime(LocalDateTime startTime, LocalDateTime endTime){
@@ -85,7 +91,17 @@ public class ReservationReserveValidator {
         }
     }
 
-    private void validateAvailability(LocalDateTime startTime, LocalDateTime endTime) {
+    private void validateAvailability(Long occupancyId, Long userId, LocalDateTime startTime, LocalDateTime endTime) {
+        for(LocalDateTime slotStart = startTime; slotStart.isBefore(endTime); slotStart = slotStart.plusMinutes(30)){
+            int count = reservationDao.countConflictingSlots(occupancyId, userId, slotStart);
+
+            if(count > 0){
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "이미 예약된 시간입니다."
+                );
+            }
+        }
 
     }
 

@@ -12,7 +12,10 @@ import org.mybatis.spring.SqlSessionTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public class ReservationDao {
@@ -77,4 +80,35 @@ public class ReservationDao {
         return sqlSession.selectOne("reservation.selectReservationTarget", occupancyId);
     }
 
+    public int countConflictingSlots(
+            Long occupancyId,
+            Long userId,
+            LocalDateTime slotStart
+    ){
+        Map<String, Object> params = new HashMap<>();
+        params.put("occupancyId", occupancyId);
+        params.put("userId", userId);
+        params.put("slotStart", slotStart);
+
+        return sqlSession.selectOne("reservation.countConflictingSlots", params);
+    }
+
+    public int insertReservation(ReservationReserveVO reservation){
+        return sqlSession.insert("reservation.insertReservation", reservation);
+    }
+
+    public int insertReservationSlot(
+            Long reservationId,
+            Long occupancyId,
+            Long userId,
+            LocalDateTime slotStart
+    ){
+        Map<String, Object> params = new HashMap<>();
+        params.put("reservationId", reservationId);
+        params.put("occupancyId", occupancyId);
+        params.put("userId", userId);
+        params.put("slotStart", slotStart);
+
+        return sqlSession.insert("reservation.insertReservationSlot", params);
+    }
 }

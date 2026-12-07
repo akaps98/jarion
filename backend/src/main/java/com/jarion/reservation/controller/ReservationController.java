@@ -73,17 +73,15 @@ public class ReservationController {
         return ResponseEntity.ok(reservations);
     }
 
-    @PostMapping("/{eventId}/{boothId}")
-    public ResponseEntity<?> insertReservationOfOccupancy(@Valid @RequestBody ReservationReserveVO reservationReserveVO, @PathVariable Long boothId, HttpSession session){
+    @PostMapping("/reservations")
+    public ResponseEntity<?> insertReservationOfOccupancy(@Valid @RequestBody ReservationReserveVO reservationReserveVO, HttpSession session){
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
         if(loginUser == null){
             return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        //reservationService.
-        //return ResponseEntity.status(HttpStatus.CREATED).body();
-        //임시 return.
-        return ResponseEntity.ok(loginUser);
+        long reservationId = reservationService.createReservation(reservationReserveVO, Long.valueOf(loginUser.getUserId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(reservationId);
     }
 }
