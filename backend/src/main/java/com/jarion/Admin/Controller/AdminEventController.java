@@ -2,7 +2,7 @@ package com.jarion.Admin.Controller;
 
 
 import com.jarion.common.vo.UserVO;
-import com.jarion.reservation.service.ReservationService;
+import com.jarion.reservation.service.ReservationEventService;
 import com.jarion.reservation.vo.Event.ReservationEventCreateVO;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -25,10 +25,10 @@ import java.util.Map;
 @RequestMapping("/api/admin")
 public class AdminEventController {
 
-    private final ReservationService reservationService;
+    private final ReservationEventService reservationEventService;
 
-    public AdminEventController(ReservationService reservationService) {
-        this.reservationService = reservationService;
+    public AdminEventController(ReservationEventService reservationEventService) {
+        this.reservationEventService = reservationEventService;
     }
 
     @PostMapping("/events")
@@ -44,7 +44,7 @@ public class AdminEventController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        Long eventId = reservationService.createEvent(requestParam);
+        Long eventId = reservationEventService.createEvent(requestParam);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("eventId", eventId));
     }
 }

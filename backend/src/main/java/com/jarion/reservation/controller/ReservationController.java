@@ -3,6 +3,7 @@ package com.jarion.reservation.controller;
 
 import com.jarion.common.vo.UserVO;
 import com.jarion.reservation.service.ReservationService;
+import com.jarion.reservation.service.ReservationBoothService;
 import com.jarion.reservation.vo.Booth.ReservationBoothVO;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import jakarta.servlet.http.HttpSession;
@@ -25,9 +26,11 @@ import java.util.List;
 @RequestMapping("/api/reservation")
 public class ReservationController {
     private final ReservationService reservationService;
+    private final ReservationBoothService reservationBoothService;
 
-    public ReservationController(ReservationService reservationService){
+    public ReservationController(ReservationService reservationService, ReservationBoothService reservationBoothService){
         this.reservationService = reservationService;
+        this.reservationBoothService = reservationBoothService;
     }
 
     @GetMapping("/allBooths")
@@ -38,7 +41,7 @@ public class ReservationController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        List<ReservationBoothVO> allBooths = reservationService.selectAllReservationBooths();
+        List<ReservationBoothVO> allBooths = reservationBoothService.selectAllReservationBooths();
 
         if(allBooths.isEmpty()) {
             return ResponseEntity.notFound().build();
