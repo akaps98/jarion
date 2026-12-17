@@ -5,6 +5,8 @@ import com.jarion.common.vo.UserVO;
 import com.jarion.reservation.service.ReservationService;
 import com.jarion.reservation.service.ReservationBoothService;
 import com.jarion.reservation.vo.Booth.ReservationBoothVO;
+import com.jarion.reservation.vo.Occupancy.MyOccupancyVO;
+import com.jarion.reservation.vo.Occupancy.ReservationOccupancyCreateVO;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -87,4 +89,42 @@ public class ReservationController {
         long reservationId = reservationService.createReservation(reservationReserveVO, Long.valueOf(loginUser.getUserId()));
         return ResponseEntity.status(HttpStatus.CREATED).body(reservationId);
     }
+
+    @PostMapping("/occupancies")
+    public ResponseEntity<?> bookingBoothOfEvent(@Valid @RequestBody ReservationOccupancyCreateVO reservationOccupancyCreateVO, @RequestParam(required = false)@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date, HttpSession session){
+        UserVO loginUser = (UserVO) session.getAttribute("loginUser");
+
+        if(loginUser == null){
+            return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        if(!"PHOTO".equals(loginUser.getUserRole())){
+            return  ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        long userId = Long.valueOf(loginUser.getUserId());
+        long occupancyId = reservationService.createOccupancy(reservationOccupancyCreateVO, userId);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(occupancyId);
+    }
+
+
+    @GetMapping("/occupancies/me")
+    public ResponseEntity<?> getMyOccupancies(HttpSession session){
+        UserVO loginUser = (UserVO) session.getAttribute("loginUser");
+
+        if(loginUser == null){
+            return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        if(!"PHOTO".equals(loginUser.getUserRole())){
+            return  ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Long userId = Long.valueOf(loginUser.getUserId());
+        List<MyOccupancyVO> occupancies = reservationBoothService.getMyOccupancies(userId);
+
+        return ResponseEntity.ok(occupancies);
+    }
+
 }

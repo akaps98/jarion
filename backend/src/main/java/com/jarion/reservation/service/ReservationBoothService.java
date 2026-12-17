@@ -4,6 +4,7 @@ import com.jarion.reservation.dao.ReservationBoothDao;
 import com.jarion.reservation.dao.ReservationDao;
 import com.jarion.reservation.vo.Booth.ReservationBoothVO;
 import com.jarion.reservation.vo.Booth.ReservationTimeTableVO;
+import com.jarion.reservation.vo.Occupancy.MyOccupancyVO;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
@@ -48,5 +49,16 @@ public class ReservationBoothService {
         }
 
         return eventBooths;
+    }
+
+    public List<MyOccupancyVO> getMyOccupancies(Long eventId){
+        List<MyOccupancyVO> occupancies = boothDao.selectMyOccupancies(eventId);
+
+        for(MyOccupancyVO myOccupancy : occupancies){
+            List<ReservationReserveVO> reservations = reservationDao.selectReservationOfOccupancy(myOccupancy.getOccupancyId());
+            myOccupancy.setReservations(reservations);
+        }
+
+        return occupancies;
     }
 }

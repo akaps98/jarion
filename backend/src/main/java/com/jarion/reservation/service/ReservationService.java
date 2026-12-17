@@ -1,11 +1,16 @@
 package com.jarion.reservation.service;
 
+import com.jarion.reservation.dao.ReservationBoothDao;
 import com.jarion.reservation.dao.ReservationDao;
 import com.jarion.reservation.enums.ReservationStatus;
 import com.jarion.reservation.utils.validator.ReservationReserveValidator;
+import com.jarion.reservation.vo.Booth.ReservationTimeTableVO;
+import com.jarion.reservation.vo.Occupancy.ReservationOccupancyCreateVO;
+import com.jarion.reservation.vo.Occupancy.ReservationOccupancyVO;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import com.jarion.reservation.vo.ReservationSearchVO;
 import com.jarion.reservation.vo.Validate.ReservationValidateVO;
+import jakarta.validation.Valid;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,12 +29,15 @@ import java.util.List;
 public class ReservationService {
     private final ReservationDao                reservationDao;
     private final ReservationReserveValidator   reservationReserveValidator;
+    private final ReservationBoothDao           reservationBoothDao;
 
     public ReservationService(
             ReservationDao reservationDao,
-            ReservationReserveValidator reservationReserveValidator) {
+            ReservationReserveValidator reservationReserveValidator,
+            ReservationBoothDao reservationboothDao) {
         this.reservationDao = reservationDao;
         this.reservationReserveValidator = reservationReserveValidator;
+        this.reservationBoothDao = reservationboothDao;
     }
 
     public List<ReservationReserveVO> selectAllReservationReserves(){
@@ -97,5 +105,46 @@ public class ReservationService {
         }
 
         return reservation.getReservationId();
+    }
+
+
+    @Transactional
+    public long createOccupancy(@Valid ReservationOccupancyCreateVO reservationOccupancyCreateVO, long userId) {
+        //받은 Occupancy에서 boothId인지. 또 eventDayId가 유효한지만 검사.
+        LocalDate occupanyDate = reservationBoothDao.selectOccupancyDate(reservationOccupancyCreateVO);
+
+
+        //0. occupanyDate가 없을 때.
+        if(occupanyDate == null){
+            throw new ResponseStatusException(
+              HttpStatus.NOT_FOUND,
+              "부스와 운영일 정보를 찾을 수 없습니다."
+            );
+        }
+        if(occupanyDate.isBefore(LocalDate.now())){
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "지난 운영일에는 부스를 점유할 수 없습니다."
+            );
+        }
+
+
+        ReservationOccupancyVO occupancyVO = new ReservationOccupancyVO();
+        occupancyVO.setUserId(userId);
+        occupancyVO.setOccupancyDate(occupanyDate);
+        occupancyVO.setBoothId(reservationOccupancyCreateVO.getBoothId());
+        occupancyVO.setEventDayId(reservationOccupancyCreateVO.getEventDayId());
+
+        try{
+            reservationBoothDao.insertOccupancy(occupancyVO);
+        } catch(DuplicateKeyException e){
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "이미 점유된 부스이거나 해당 날짜에 점유된 부스가 있습니다.",
+                    e
+            );
+        }
+
+        return occupancyVO.getOccupancyId();
     }
 }

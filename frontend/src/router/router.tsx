@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router-dom";
 import LoginPage from "../common/pages/LoginPage";
 import ReservationPage from "../reservation/pages/ReservationPage";
+import PhotographerBoothPage from "../reservation/pages/PhotographerBoothPage";
 import CommunityPage from "../community/pages/CommunityPage";
 import CheckSessionRoute from "../common/components/CheckSessionRoute";
 import MainLayout from "../common/layouts/MainLayout";
@@ -35,6 +36,10 @@ const router = createBrowserRouter([
                     {
                         path: "/reservation",
                         element: <ReservationPage />,
+                    },
+                    {
+                        path: "/photographer/booths",
+                        element: <PhotographerBoothPage />,
                     },
                     {
                         path: "/admin",

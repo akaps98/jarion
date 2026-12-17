@@ -112,6 +112,11 @@ function Header() {
                     >
                         예약
                     </button>
+                    {isLoggedIn && userRole === 'PHOTO' && (
+                        <button type="button" onClick={() => navigate('/photographer/booths')}>
+                            부스 점유
+                        </button>
+                    )}
                     {isLoggedIn && userRole === 'ADMIN' && (
                         <button type="button" onClick={() => navigate('/admin')}>
                             행사 관리
