@@ -147,4 +147,32 @@ public class ReservationService {
 
         return occupancyVO.getOccupancyId();
     }
+
+    @Transactional
+    public void updateReservationStatus(
+            Long reservationId,
+            Long photographerId,
+            ReservationStatus status
+    ){
+        if(status != ReservationStatus.ACCEPTED && status != ReservationStatus.REJECTED) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "수락 또는 거절 상태만 선택할 수 있습니다."
+            );
+        }
+            int updatedRows = reservationDao.updateReservationStatus(reservationId, photographerId, status);
+
+
+            // 예약이 없거나. 본인 부스가 아니거나, 이미 처리된 경우
+            if(updatedRows == 0){
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "처리할 수 없는 예약입니다."
+                );
+            }
+
+            if(status == ReservationStatus.REJECTED) {
+                reservationDao.deleteReservationSlots(reservationId);
+            }
+    }
 }

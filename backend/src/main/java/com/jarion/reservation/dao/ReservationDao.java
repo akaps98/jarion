@@ -1,5 +1,6 @@
 package com.jarion.reservation.dao;
 
+import com.jarion.reservation.enums.ReservationStatus;
 import com.jarion.reservation.vo.ReservationReserveVO;
 import com.jarion.reservation.vo.ReservationSearchVO;
 import com.jarion.reservation.vo.Validate.ReservationValidateVO;
@@ -70,5 +71,25 @@ public class ReservationDao {
         params.put("slotStart", slotStart);
 
         return sqlSession.insert("reservation.insertReservationSlot", params);
+    }
+
+
+    public int updateReservationStatus(
+            Long reservationId,
+            Long photographerId,
+            ReservationStatus status
+    )
+    {
+        Map<String, Object> params = new HashMap<>();
+        params.put("reservationId", reservationId);
+        params.put("photographerId", photographerId);
+        params.put("status", status);
+
+        return sqlSession.update("reservation.updateReservationStatus", params);
+    }
+
+
+    public int deleteReservationSlots(Long reservationId){
+        return sqlSession.delete("reservation.deleteReservationSlots", reservationId);
     }
 }

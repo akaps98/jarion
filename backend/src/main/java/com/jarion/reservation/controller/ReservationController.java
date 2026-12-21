@@ -8,6 +8,7 @@ import com.jarion.reservation.vo.Booth.ReservationBoothVO;
 import com.jarion.reservation.vo.Occupancy.MyOccupancyVO;
 import com.jarion.reservation.vo.Occupancy.ReservationOccupancyCreateVO;
 import com.jarion.reservation.vo.ReservationReserveVO;
+import com.jarion.reservation.vo.Reserve.ReservationStatusUpdateVO;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -125,6 +126,34 @@ public class ReservationController {
         List<MyOccupancyVO> occupancies = reservationBoothService.getMyOccupancies(userId);
 
         return ResponseEntity.ok(occupancies);
+    }
+
+
+    @PatchMapping("/reservations/{reservationId}/status")
+    public ResponseEntity<?> updateReservationStatus(
+            @PathVariable Long reservationId,
+            @Valid @RequestBody ReservationStatusUpdateVO request,
+            HttpSession session
+            ){
+        UserVO loginUser = (UserVO) session.getAttribute("loginUser");
+
+        if(loginUser == null){
+            return  ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        if(!"PHOTO".equals(loginUser.getUserRole())){
+            return  ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Long photographerId = Long.valueOf(loginUser.getUserId());
+
+        reservationService.updateReservationStatus(
+                reservationId,
+                photographerId,
+                request.getStatus()
+        );
+
+        return ResponseEntity.noContent().build();
     }
 
 }

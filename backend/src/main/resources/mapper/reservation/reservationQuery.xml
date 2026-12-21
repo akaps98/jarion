@@ -93,4 +93,24 @@
             #{slotStart}
         )
     </insert>
+
+    <update id="updateReservationStatus" parameterType="map">
+        UPDATE reservation_reserve
+        SET STATUS = #{status}
+        WHERE RESERVATION_ID = #{reservationId}
+            AND STATUS = 'PENDING'
+            AND DELETE_YN = 'N'
+            AND EXISTS (
+                SELECT 1
+                FROM reservation_booth_occupancy o
+                WHERE o.OCCUPANCY_ID = reservation_reserve.OCCUPANCY_ID
+                AND o.USER_ID = #{photographerId}
+                AND o.DELETE_YN = 'N'
+        )
+    </update>
+
+    <delete id="deleteReservationSlots" parameterType="long">
+        DELETE FROM reservation_slot
+        WHERE RESERVATION_ID = #{reservationId}
+    </delete>
 </mapper>

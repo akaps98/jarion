@@ -41,3 +41,13 @@
 .rv-timetable-booking { position:absolute; left:0; right:0; box-sizing:border-box; overflow:hidden; border:1px solid #897bd1; background:#ded8f5; color:#403a68; padding:3px 7px; font-size:12px; line-height:1.2; }
 .rv-timetable-booking strong,.rv-timetable-booking span { display:block; }
 .rv-timetable-booking span { margin-top:3px; font-size:11px; }
+
+.rv-my-occupancies { display:grid; gap:12px; }
+.rv-my-occupancy h2 { margin-bottom:4px; }
+.rv-table-scroll { overflow-x:auto; margin-top:12px; }
+.rv-reservation-table { width:100%; border-collapse:collapse; font-size:13px; text-align:left; }
+.rv-reservation-table th,.rv-reservation-table td { padding:10px 12px; border-bottom:1px solid var(--line); }
+.rv-reservation-table th { background:#f8f8fa; color:#626273; font-weight:600; }
+.rv-reservation-state { display:inline-block; padding:4px 8px; background:#f2f2f4; color:#555; font-size:12px; }
+.rv-reservation-state.pending { background:#f9f1dc; color:#795b19; }
+.rv-reservation-state.accepted { background:#e9f5ee; color:#276641; }
