@@ -71,4 +71,8 @@ public class CommunityService {
     public int findOwnComment(CommunityCommentVO comment) {
         return communityDao.findOwnComment(comment);
     }
+
+    public void updatePost(CommunityPostVO post) {
+        communityDao.updatePost(post);
+    }
 }

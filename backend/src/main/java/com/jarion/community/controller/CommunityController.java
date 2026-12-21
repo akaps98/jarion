@@ -90,6 +90,13 @@ public class CommunityController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
+        // 261221 jskang
+        // NOTICE는 관리자(ADMIN)만 선택 가능; 백엔드에서 한번 더 검사
+        if ("NOTICE".equals(post.getCategory())
+                && !"ADMIN".equals(loginUser.getUserRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
         post.setUserId(loginUser.getUserId());
 
         communityService.insertSinglePost(post);
@@ -179,6 +186,36 @@ public class CommunityController {
         }
 
         // 현재 로그인한 사용자가 작성한 댓글이 아닐 경우; 삭제 불가
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+    }
+
+    @PostMapping("/post/update")
+    public ResponseEntity<?> updatePost(@RequestBody CommunityPostVO postVO, HttpSession session) {
+        log.debug("=====CommunityController::updatePost=====");
+
+        UserVO loginUser = (UserVO) session.getAttribute("loginUser");
+
+        if (loginUser == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        postVO.setUserId(loginUser.getUserId());
+
+        // 261221 jskang
+        // NOTICE는 관리자(ADMIN)만 선택 가능; 백엔드에서 한번 더 검사
+        if ("NOTICE".equals(postVO.getCategory())
+                && !"ADMIN".equals(loginUser.getUserRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        // 현재 로그인한 사용자가 작성한 게시글일 경우; 수정 가능
+        if (communityService.findOwnPost(postVO) > 0) {
+            communityService.updatePost(postVO);
+
+            return ResponseEntity.ok().build();
+        }
+
+        // 현재 로그인한 사용자가 작성한 게시글이 아닐 경우; 수정 불가
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 }

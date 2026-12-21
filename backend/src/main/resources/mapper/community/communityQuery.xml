@@ -173,4 +173,14 @@
          WHERE COMMENT_ID = #{commentId}
            AND DELETE_YN = 'N'
     </update>
+
+    <update id="updatePost">
+        UPDATE community_post
+           SET CATEGORY = #{category},
+               TITLE = #{title},
+               CONTENT = #{content},
+               UPDATE_DT = NOW()
+         WHERE POST_ID = #{postId}
+           AND DELETE_YN = 'N'
+    </update>
 </mapper>

@@ -37,6 +37,7 @@ type PostDetailProps = {
         content: string,
         parentId: string
     ) => Promise<void>;
+    onEditPost: () => void;
     onDeletePost: () => Promise<void>;
     onDeleteComment: (commentId: string) => Promise<void>;
 };
@@ -48,6 +49,7 @@ function PostDetail({
     onClose,
     onSubmitComment,
     onSubmitReply,
+    onEditPost,
     onDeletePost,
     onDeleteComment
 }: PostDetailProps) {
@@ -110,8 +112,8 @@ function PostDetail({
         };
     }, []);
 
-    // 게시글 작성자 여부 확인
-    const canDeletePost =
+    // 261221 jskang 본인 게시글에만 수정과 삭제 버튼 표시
+    const isPostAuthor =
         loginUser?.userId != null &&
         post.userId != null &&
         String(loginUser.userId) === String(post.userId);
@@ -230,7 +232,7 @@ function PostDetail({
     }
 
     async function handleDeletePost() {
-        if (!canDeletePost || busy) return;
+        if (!isPostAuthor || busy) return;
         if (!window.confirm('이 게시글을 삭제할까요?')) return;
 
         setDeletingPost(true);
@@ -354,15 +356,25 @@ function PostDetail({
                             <span>조회 {post.viewCount}</span>
                         </div>
 
-                        {canDeletePost && (
-                            <button
-                                type="button"
-                                className="community-post-delete"
-                                onClick={() => void handleDeletePost()}
-                                disabled={busy}
-                            >
-                                {deletingPost ? '삭제 중...' : '삭제'}
-                            </button>
+                        {isPostAuthor && (
+                            <div className="community-post-actions">
+                                <button
+                                    type="button"
+                                    className="community-post-edit"
+                                    onClick={onEditPost}
+                                    disabled={busy}
+                                >
+                                    수정
+                                </button>
+                                <button
+                                    type="button"
+                                    className="community-post-delete"
+                                    onClick={() => void handleDeletePost()}
+                                    disabled={busy}
+                                >
+                                    {deletingPost ? '삭제 중...' : '삭제'}
+                                </button>
+                            </div>
                         )}
                     </div>
                     {deletePostError && (

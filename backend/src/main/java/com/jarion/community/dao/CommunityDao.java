@@ -59,4 +59,8 @@ public class CommunityDao {
     public int findOwnComment(CommunityCommentVO comment) {
         return sqlSession.selectOne("findOwnComment", comment);
     }
+
+    public void updatePost(CommunityPostVO post) {
+        sqlSession.update("updatePost", post);
+    }
 }

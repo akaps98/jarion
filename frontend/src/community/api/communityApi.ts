@@ -159,7 +159,7 @@ export const deleteSinglePost = async (
 export const deleteSingleComment = async (
     commentId: string
 ) => {
-        const response = await apiFetch('/api/community/comment/delete', {
+    const response = await apiFetch('/api/community/comment/delete', {
         method: "POST",
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
@@ -169,5 +169,33 @@ export const deleteSingleComment = async (
 
     if(!response.ok) {
         throw new Error("댓글 삭제에 실패했습니다.")
+    }
+}
+
+/**
+ * 261221 jskang 본인 게시글의 카테고리, 제목, 내용 수정
+ */
+export const updatePost = async (
+    postId: string,
+    category: string,
+    title: string,
+    content: string
+) => {
+    const response = await apiFetch('/api/community/post/update', {
+        method: "POST",
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            postId: postId,
+            category: category,
+            title: title,
+            content: content
+        })
+    })
+
+    if (response.status === 403) {
+        throw new Error("게시글을 수정할 권한이 없습니다.")
+    }
+    if (!response.ok) {
+        throw new Error("게시글 수정에 실패했습니다.")
     }
 }

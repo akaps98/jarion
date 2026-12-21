@@ -382,8 +382,9 @@
     margin-bottom: 0;
 }
 
+/* 261221 jskang 작성자용 수정 및 삭제 버튼 */
+.community-post-edit,
 .community-post-delete {
-    margin-left: auto;
     padding: 6px 10px;
     border: 1px solid #fecaca;
     border-radius: 6px;
@@ -395,10 +396,20 @@
     cursor: pointer;
 }
 
+.community-post-edit {
+    border-color: #cbd5e1;
+    color: #334155;
+}
+
+.community-post-edit:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
 .community-post-delete:hover:not(:disabled) {
     background: #fef2f2;
 }
 
+.community-post-edit:disabled,
 .community-post-delete:disabled {
     opacity: 0.5;
     cursor: default;
@@ -411,7 +422,9 @@
     gap: 12px;
 }
 
-.community-post-meta-row .community-post-delete {
+.community-post-meta-row .community-post-actions {
+    display: flex;
+    gap: 6px;
     margin-left: auto;
     flex-shrink: 0;
 }

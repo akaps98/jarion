@@ -333,7 +333,8 @@ function CommunityPage() {
         </div>
       ) : (
       <>
-        <nav className="community-tabs" aria-label="게시글 카테고리">
+        {/* 261221 jskang 편집 중 카테고리 탭으로 선택한 글이 초기화되지 않도록 숨김 */}
+        {!goWritePost && <nav className="community-tabs" aria-label="게시글 카테고리">
           <button
             type="button"
             className={category === "ALL" ? "is-active" : ""}
@@ -354,13 +355,14 @@ function CommunityPage() {
               {item.categoryName}
             </button>
           ))}
-        </nav>
+        </nav>}
 
         {goWritePost ? ( 
           <WritePostPage
             categories={categories}
+            editPost={selectedPost}
             onClose={() => setGoWritePost(false)}
-            onSuccess={() => handleWriteSuccess()}
+            onSuccess={handleWriteSuccess}
           />
         ) : selectedPost ? (
           <PostDetail
@@ -368,6 +370,7 @@ function CommunityPage() {
             comments={comments}
             getRoleName={getRoleName}
             onClose={() => setSelectedPost(null)}
+            onEditPost={() => setGoWritePost(true)}
             onSubmitComment={handleWriteComment}
             onSubmitReply={handleWriteChildComment}
             onDeletePost={handleDeleteSelectedPost}
