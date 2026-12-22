@@ -5,6 +5,8 @@ import com.jarion.community.service.CommunityService;
 import com.jarion.community.vo.CommunityCategoryVO;
 import com.jarion.community.vo.CommunityCommentVO;
 import com.jarion.community.vo.CommunityPostVO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -14,6 +16,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(
+        name = "커뮤니티",
+        description = "커뮤니티 관련 API"
+)
 @Slf4j
 @RestController
 @RequestMapping("/api/community")
@@ -24,6 +30,10 @@ public class CommunityController {
         this.communityService = communityService;
     }
 
+    @Operation(
+            summary = "게시글 목록 조회",
+            description = "전체 게시글 조회"
+    )
     @GetMapping("/post/all")
     public ResponseEntity<?> selectAllCommunityPosts(HttpSession session) {
         log.debug("=====CommunityController::selectAllCommunityPosts=====");
@@ -42,6 +52,10 @@ public class CommunityController {
         return ResponseEntity.ok(allPosts);
     }
 
+    @Operation(
+            summary = "카테고리 조회",
+            description = "전체 카테고리 조회"
+    )
     @GetMapping("/category/all")
     public ResponseEntity<?> selectAllCommunitycategories(HttpSession session) {
         log.debug("=====CommunityController::selectAllCommunitycategories=====");
@@ -55,6 +69,10 @@ public class CommunityController {
         return ResponseEntity.ok(allCategories);
     }
 
+    @Operation(
+            summary = "조회수 증가",
+            description = "게시글 조회수 1 증가"
+    )
     @PostMapping("/post/viewcount")
     public ResponseEntity<?> updatePostViewCount(@RequestBody String postId, HttpSession session) {
         log.debug("=====CommunityController::updatePostViewCount=====");
@@ -66,6 +84,10 @@ public class CommunityController {
 
     // GET 요청에는 body 못들어감
     // @RequestBody -> @RequestParam으로 변경
+    @Operation(
+            summary = "댓글 목록 조회",
+            description = "게시글의 댓글 및 대댓글 조회"
+    )
     @GetMapping("/post/comment")
     public ResponseEntity<?> selectCommentsOnPost(@RequestParam String postId, HttpSession session) {
         log.debug("=====CommunityController::selectCommentsOnPost=====");
@@ -80,6 +102,10 @@ public class CommunityController {
         return ResponseEntity.ok(comments);
     }
 
+    @Operation(
+            summary = "게시글 작성",
+            description = "게시글 작성 (공지사항은 관리자만 작성 가능)"
+    )
     @PostMapping("/post")
     public ResponseEntity<?> insertSinglePost(@RequestBody CommunityPostVO post, HttpSession session) {
         log.debug("=====CommunityController::insertSinglePost=====");
@@ -104,6 +130,10 @@ public class CommunityController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(
+            summary = "댓글 작성",
+            description = "게시글에 댓글 작성"
+    )
     @PostMapping("/comment")
     public ResponseEntity<?> insertSingleComment(@RequestBody CommunityCommentVO comment, HttpSession session) {
         log.debug("=====CommunityController::insertSingleComment=====");
@@ -121,6 +151,10 @@ public class CommunityController {
         return ResponseEntity.ok().build();
     }
 
+    @Operation(
+            summary = "대댓글 작성",
+            description = "선택한 댓글에 대댓글 작성"
+    )
     @PostMapping("/comment/child")
     public ResponseEntity<?> insertCommentChild(@RequestBody CommunityCommentVO comment, HttpSession session) {
         log.debug("=====CommunityController::insertCommentChild=====");
@@ -140,6 +174,10 @@ public class CommunityController {
 
     // 프론트에서 json으로 보내기때문에 String으로 받는게 아니라 VO 객체로 받아서 쓰면 됨;
     // Jackson에 의하여 자동 바인딩!
+    @Operation(
+            summary = "게시글 삭제",
+            description = "본인 게시글 삭제"
+    )
     @PostMapping("/post/delete")
     public ResponseEntity<?> deleteSinglePost(@RequestBody CommunityPostVO postVO, HttpSession session) {
         log.debug("=====CommunityController::deleteSinglePost=====");
@@ -166,6 +204,10 @@ public class CommunityController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 
+    @Operation(
+            summary = "댓글 삭제",
+            description = "본인 댓글 삭제"
+    )
     @PostMapping("/comment/delete")
     public ResponseEntity<?> deleteSingleComment(@RequestBody CommunityCommentVO commentVO, HttpSession session) {
         log.debug("=====CommunityController::deleteSingleComment=====");
@@ -189,6 +231,10 @@ public class CommunityController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 
+    @Operation(
+            summary = "게시글 수정",
+            description = "본인 게시글의 카테고리, 제목, 내용 수정"
+    )
     @PostMapping("/post/update")
     public ResponseEntity<?> updatePost(@RequestBody CommunityPostVO postVO, HttpSession session) {
         log.debug("=====CommunityController::updatePost=====");
