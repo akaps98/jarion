@@ -45,6 +45,7 @@ public class AdminEventController {
         }
 
         Long eventId = reservationEventService.createEvent(requestParam);
+        log.info("event.created eventId={}", eventId);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("eventId", eventId));
     }
 }

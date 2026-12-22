@@ -38,7 +38,6 @@ public class ReservationController {
 
     @GetMapping("/allBooths")
     public ResponseEntity<?> selectAllReservationBooth(HttpSession session){
-        log.debug("=====ReservationController::selectAllReservationBooth");
 
         if(session.getAttribute("loginUser") == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -55,7 +54,6 @@ public class ReservationController {
 
     @GetMapping("/allReservations")
     public ResponseEntity<?> selectAllReservations(HttpSession session){
-        log.debug("=====ReservationController::selectAllReservations");
         if(session.getAttribute("loginUser") == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -67,7 +65,6 @@ public class ReservationController {
 
     @GetMapping("/booths/{boothId}/reservations")
     public ResponseEntity<?> selectAllReservationsOfBooth(@PathVariable Long boothId, @RequestParam(required = false)@DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date, HttpSession session){
-        log.debug("=====ReservationController::selectAllReservationsOfBooth");
 
         if(session.getAttribute("loginUser") == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -88,6 +85,7 @@ public class ReservationController {
         }
 
         long reservationId = reservationService.createReservation(reservationReserveVO, Long.valueOf(loginUser.getUserId()));
+        log.info("reservation.created reservationId={} occupancyId={}", reservationId, reservationReserveVO.getOccupancyId());
         return ResponseEntity.status(HttpStatus.CREATED).body(reservationId);
     }
 
@@ -106,6 +104,7 @@ public class ReservationController {
         long userId = Long.valueOf(loginUser.getUserId());
         long occupancyId = reservationService.createOccupancy(reservationOccupancyCreateVO, userId);
 
+        log.info("occupancy.created occupancyId={}", occupancyId);
         return ResponseEntity.status(HttpStatus.CREATED).body(occupancyId);
     }
 
@@ -153,6 +152,7 @@ public class ReservationController {
                 request.getStatus()
         );
 
+        log.info("reservation.statusChanged reservationId={} status={}", reservationId, request.getStatus());
         return ResponseEntity.noContent().build();
     }
 
