@@ -1,0 +1,103 @@
+# .github/workflows/publish-discussion.yml
+# 전달용 공개 이슈 #14만 허용합니다.
+# HyangRim이 작성한 새 댓글의 첫 줄은 [CODE_REVIEW] 또는 [ARCHITECTURE_REVIEW]
+# 다음 줄은 # 제목, 이어서 공개 가능한 본문을 작성합니다. 민감한 내용은 댓글에도 넣지 마세요.
+name: Jarion review publisher
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: read
+  discussions: write
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'akaps98/jarion' &&
+      !github.event.issue.pull_request &&
+      github.event.issue.number == 14 &&
+      github.event.comment.user.login == 'HyangRim' &&
+      (startsWith(github.event.comment.body, '[CODE_REVIEW]') ||
+       startsWith(github.event.comment.body, '[ARCHITECTURE_REVIEW]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: jarion-review-${{ github.event.comment.id }}
+      cancel-in-progress: false
+    steps:
+      - name: Publish the approved review format
+        shell: python
+        env:
+          TOKEN: ${{ github.token }}
+          SOURCE: '14'
+        run: |
+          import json, os, re, urllib.request
+          from pathlib import Path
+
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+          c = event["comment"]
+          issue = event["issue"]
+          if ("pull_request" in issue or str(issue["number"]) != os.environ["SOURCE"]
+              or c["user"]["login"] != "HyangRim"
+              or event["repository"]["full_name"] != "akaps98/jarion"):
+              raise SystemExit("Unexpected source")
+          categories = {"[CODE_REVIEW]": "code-review",
+                        "[ARCHITECTURE_REVIEW]": "architecture-review"}
+          tag, _, rest = c["body"].strip().partition("\n")
+          slug = categories.get(tag.strip())
+          title, _, body = rest.strip().partition("\n")
+          title = title.removeprefix("# ").strip()
+          body = body.strip()
+          if not slug or not title or not body or len(title) > 200:
+              raise SystemExit("Invalid review format")
+          marker = f'<!-- jarion-review-{int(c["id"])} -->'
+
+          def query(document, **variables):
+              req = urllib.request.Request("https://api.github.com/graphql",
+                  data=json.dumps(dict(query=document, variables=variables)).encode(),
+                  headers={"Authorization": "Bearer " + os.environ["TOKEN"],
+                           "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=20) as res:
+                  result = json.load(res)
+              if result.get("errors") or not result.get("data"):
+                  raise SystemExit("Check Discussions permissions and category")
+              return result["data"]
+
+          cursor = None
+          while True:
+              repo = query("""
+                query($after:String) {
+                  repository(owner:"akaps98",name:"jarion") {
+                    id
+                    discussionCategories(first:100) { nodes { id slug } }
+                    discussions(first:50,after:$after) {
+                      nodes { body url }
+                      pageInfo { hasNextPage endCursor }
+                    }
+                  }
+                }""", after=cursor)["repository"]
+              page = repo["discussions"]
+              for item in page["nodes"]:
+                  if marker in item["body"]:
+                      print("Already published", item["url"])
+                      raise SystemExit(0)
+              if not page["pageInfo"]["hasNextPage"]:
+                  break
+              cursor = page["pageInfo"]["endCursor"]
+
+          category = next((v["id"] for v in repo["discussionCategories"]["nodes"]
+                           if v["slug"] == slug), None)
+          if not category:
+              raise SystemExit("Missing category")
+          people = [p for p in ("@HyangRim", "@akaps98")
+                    if not re.search(re.escape(p) + r"(?![\w-])", body, re.I)]
+          if people:
+              body += "\n\n검토 요청 " + " ".join(people)
+          data = dict(repositoryId=repo["id"], categoryId=category, title=title,
+                      body=body + "\n\n" + marker)
+          created = query("""
+            mutation($input:CreateDiscussionInput!) {
+              createDiscussion(input:$input) { discussion { url } }
+            }""", input=data)
+          print(created["createDiscussion"]["discussion"]["url"])
