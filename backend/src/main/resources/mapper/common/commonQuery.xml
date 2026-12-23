@@ -17,14 +17,14 @@
              , CREATE_DT     AS createDt
              , UPDATE_DT     AS updateDt
              , LAST_LOGIN_DT AS lastLoginDt
-        FROM USERS
+        FROM users
         WHERE LOGIN_ID = #{loginId}
         AND STATUS = 'Y'
     </select>
 
     <update id="updateLastLoginDt"
             parameterType="string">
-        UPDATE USERS
+        UPDATE users
         SET LAST_LOGIN_DT = NOW()
         WHERE LOGIN_ID = #{loginId}
     </update>
