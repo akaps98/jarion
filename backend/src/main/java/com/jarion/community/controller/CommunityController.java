@@ -36,6 +36,7 @@ public class CommunityController {
     )
     @GetMapping("/post/all")
     public ResponseEntity<?> selectAllCommunityPosts(HttpSession session) {
+        log.debug("=====CommunityController::selectAllCommunityPosts=====");
 
         // 세션 없어도 게시글 확인 가능
 //        if(session.getAttribute("loginUser") == null) {
@@ -57,6 +58,7 @@ public class CommunityController {
     )
     @GetMapping("/category/all")
     public ResponseEntity<?> selectAllCommunitycategories(HttpSession session) {
+        log.debug("=====CommunityController::selectAllCommunitycategories=====");
 
         List<CommunityCategoryVO> allCategories = communityService.selectAllCommunityCategories();
 
@@ -73,6 +75,7 @@ public class CommunityController {
     )
     @PostMapping("/post/viewcount")
     public ResponseEntity<?> updatePostViewCount(@RequestBody String postId, HttpSession session) {
+        log.debug("=====CommunityController::updatePostViewCount=====");
 
         communityService.updatePostViewCount(postId);
 
@@ -87,6 +90,7 @@ public class CommunityController {
     )
     @GetMapping("/post/comment")
     public ResponseEntity<?> selectCommentsOnPost(@RequestParam String postId, HttpSession session) {
+        log.debug("=====CommunityController::selectCommentsOnPost=====");
 
         List<CommunityCommentVO> comments = communityService.selectCommentsOnPost(postId);
 
@@ -104,6 +108,7 @@ public class CommunityController {
     )
     @PostMapping("/post")
     public ResponseEntity<?> insertSinglePost(@RequestBody CommunityPostVO post, HttpSession session) {
+        log.debug("=====CommunityController::insertSinglePost=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -121,7 +126,6 @@ public class CommunityController {
         post.setUserId(loginUser.getUserId());
 
         communityService.insertSinglePost(post);
-        log.info("community.post.created");
 
         return ResponseEntity.ok().build();
     }
@@ -132,6 +136,7 @@ public class CommunityController {
     )
     @PostMapping("/comment")
     public ResponseEntity<?> insertSingleComment(@RequestBody CommunityCommentVO comment, HttpSession session) {
+        log.debug("=====CommunityController::insertSingleComment=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -142,7 +147,6 @@ public class CommunityController {
         comment.setUserId(loginUser.getUserId());
 
         communityService.insertSingleComment(comment);
-        log.info("community.comment.created");
 
         return ResponseEntity.ok().build();
     }
@@ -153,6 +157,7 @@ public class CommunityController {
     )
     @PostMapping("/comment/child")
     public ResponseEntity<?> insertCommentChild(@RequestBody CommunityCommentVO comment, HttpSession session) {
+        log.debug("=====CommunityController::insertCommentChild=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -163,7 +168,6 @@ public class CommunityController {
         comment.setUserId(loginUser.getUserId());
 
         communityService.insertChildComment(comment);
-        log.info("community.reply.created");
 
         return ResponseEntity.ok().build();
     }
@@ -176,6 +180,7 @@ public class CommunityController {
     )
     @PostMapping("/post/delete")
     public ResponseEntity<?> deleteSinglePost(@RequestBody CommunityPostVO postVO, HttpSession session) {
+        log.debug("=====CommunityController::deleteSinglePost=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -190,7 +195,6 @@ public class CommunityController {
         // 261126 jskang; 백단에서만 쓰는걸로. 프론트에서 쓰는건 지움
         if (communityService.findOwnPost(postVO) > 0) {
             communityService.deleteSinglePost(postVO.getPostId());
-            log.info("community.post.deleted");
 
             return ResponseEntity.ok().build();
         }
@@ -206,6 +210,7 @@ public class CommunityController {
     )
     @PostMapping("/comment/delete")
     public ResponseEntity<?> deleteSingleComment(@RequestBody CommunityCommentVO commentVO, HttpSession session) {
+        log.debug("=====CommunityController::deleteSingleComment=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -218,7 +223,6 @@ public class CommunityController {
         // 현재 로그인한 사용자가 작성한 댓글일 경우; 삭제 가능
         if (communityService.findOwnComment(commentVO) > 0) {
             communityService.deleteSingleComment(commentVO.getCommentId());
-            log.info("community.comment.deleted");
 
             return ResponseEntity.ok().build();
         }
@@ -233,6 +237,7 @@ public class CommunityController {
     )
     @PostMapping("/post/update")
     public ResponseEntity<?> updatePost(@RequestBody CommunityPostVO postVO, HttpSession session) {
+        log.debug("=====CommunityController::updatePost=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -252,7 +257,6 @@ public class CommunityController {
         // 현재 로그인한 사용자가 작성한 게시글일 경우; 수정 가능
         if (communityService.findOwnPost(postVO) > 0) {
             communityService.updatePost(postVO);
-            log.info("community.post.updated");
 
             return ResponseEntity.ok().build();
         }

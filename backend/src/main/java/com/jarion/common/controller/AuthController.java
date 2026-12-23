@@ -30,15 +30,16 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpSession session) {
+        log.debug("=====AuthController::logout=====");
 
         session.invalidate();
-        log.info("auth.logout completed");
 
         return ResponseEntity.ok().build();
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginVO loginVO, HttpSession session) {
+        log.debug("=====AuthController::login=====");
 
         try {
             PrivateKey privateKey =
@@ -85,7 +86,11 @@ public class AuthController {
 
             session.setAttribute("loginUser", user);
 
-            log.info("auth.login succeeded");
+            log.info(
+                    "Login success || userId: {} || loginId: {}",
+                    user.getUserId(),
+                    user.getLoginId()
+            );
 
             Map<String, Object> result = new HashMap<>();
             result.put("message", "로그인 성공");
@@ -94,7 +99,7 @@ public class AuthController {
 
             return ResponseEntity.ok(result);
         } catch (Exception e) {
-            log.error("auth.login failed exception={}", e.getClass().getName());
+            log.error("Login processing error", e);
 
             session.removeAttribute("rsaPrivateKey");
 
@@ -110,6 +115,7 @@ public class AuthController {
     // 세션체크용 api
     @GetMapping("/session")
     public ResponseEntity<?> checkSession(HttpSession session) {
+        log.debug("=====AuthController::checkSession=====");
 
         UserVO loginUser = (UserVO) session.getAttribute("loginUser");
 
@@ -123,6 +129,7 @@ public class AuthController {
     // rsa key 쌍 생성
     @GetMapping("/rsa-key")
     public Map<String, String> getRSAKey(HttpSession session) throws Exception {
+        log.debug("=====AuthController::getRSAKey=====");
 
         KeyPair keyPair = RSAUtil.generateKeyPair();
 
